@@ -7,7 +7,13 @@ on:
         required: true
         type: string
       release_title_prefix:
-        required: true
+        required: false
+        type: string
+      ref: # git ref to build, defaults to the ref that triggered the workflow
+        required: false
+        type: string
+      firmware_version: # defaults to the version from the git tag
+        required: false
         type: string
 
 jobs:
@@ -20,6 +26,8 @@ jobs:
 
       - name: Clone Repo
         uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Setup Build Environment
         uses: ./.github/actions/setup-build-environment
@@ -48,13 +56,15 @@ jobs:
 
       - name: Clone Repo
         uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Setup Build Environment
         uses: ./.github/actions/setup-build-environment
 
       - name: Build Firmware
         env:
-          FIRMWARE_VERSION: ${{ env.GIT_TAG_VERSION }}
+          FIRMWARE_VERSION: ${{ inputs.firmware_version || env.GIT_TAG_VERSION }}
         run: /usr/bin/env bash build.sh build-firmware ${{ matrix.target }}
 
       - name: Upload Workflow Artifacts
